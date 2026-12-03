@@ -91,40 +91,48 @@ function nl(s){return esc(s).replace(/\n/g,'<br>')}
 fetch('data.json').then(function(r){return r.json()}).then(function(d){DATA=d;init()}).catch(function(){document.getElementById('grid').innerHTML='<div class="empty">Data gagal dimuat.</div>'});
 
 function init(){
-  var s=[[DATA.length,'Total pendaftar'],[DATA.filter(function(o){return o.lolos}).length,'Lolos berkas'],[DATA.filter(function(o){return o.hadir}).length,'Datang wawancara'],[DATA.filter(function(o){return o.lolos&&!o.hadir}).length,'Lolos tapi tidak datang']];
-  document.getElementById('stats').innerHTML=s.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
   render();
 }
 function tabs(){
   var h='';DIVS.forEach(function(d){
-    var all=DATA.filter(function(o){return pos(o,d)>0}),lo=all.filter(function(o){return o.lolos}).length,ha=all.filter(function(o){return o.hadir}).length;
+    var all=DATA.filter(function(o){return match(o,d,{k:true})}),lo=all.filter(function(o){return o.lolos}).length,ha=all.filter(function(o){return o.hadir}).length;
     h+='<button data-d="'+esc(d)+'" class="'+(curD===d?'on':'')+'">'+esc(d)+' ('+all.length+' · lolos '+lo+' · datang '+ha+')</button>'});
   document.getElementById('dtabs').innerHTML=h;
   var k='';
-  if(curD==='DDD'){['all','desain','dokumentasi','keduanya'].forEach(function(x){var n=DATA.filter(function(o){return pos(o,'DDD')>0&&(x==='all'||o.kat===x)}).length;k+='<button data-k="'+x+'" class="'+(curK===x?'on':'')+'">'+KL[x]+' ('+n+')</button>'})}
+  if(curD==='DDD'){['all','desain','dokumentasi','keduanya'].forEach(function(x){var n=DATA.filter(function(o){return match(o,'DDD',{k:true})&&(x==='all'||o.kat===x)}).length;k+='<button data-k="'+x+'" class="'+(curK===x?'on':'')+'">'+KL[x]+' ('+n+')</button>'})}
   document.getElementById('ktabs').innerHTML=k;
-  var base=DATA.filter(function(o){return pos(o,curD)>0}),ks={};base.forEach(function(o){ks[o.klaster]=(ks[o.klaster]||0)+1});
+  var base=DATA.filter(function(o){return match(o,curD,{kl:true})}),ks={};
+  DATA.forEach(function(o){ks[o.klaster]=ks[o.klaster]||0});base.forEach(function(o){ks[o.klaster]++});
   var h2='<button data-kl="" class="'+(curKl===''?'on':'')+'">Semua klaster ('+base.length+')</button>';
   Object.keys(ks).sort().forEach(function(x){h2+='<button data-kl="'+esc(x)+'" class="'+(curKl===x?'on':'')+'">'+esc(x)+' ('+ks[x]+')</button>'});
   document.getElementById('kltabs').innerHTML='<span class="sub" style="align-self:center">Klaster:</span> '+h2;
 }
+function match(o,d,skip){
+  var p=pos(o,d);if(!p)return false;
+  var q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fh=document.getElementById('fh').value;
+  if(!(skip&&skip.k)&&d==='DDD'&&curK!=='all'&&o.kat!==curK)return false;
+  if(!(skip&&skip.kl)&&curKl&&o.klaster!==curKl)return false;
+  if(q&&(o.nama+' '+o.prodi+' '+o.fak).toLowerCase().indexOf(q)<0)return false;
+  if(fp&&d!=='Semua'&&String(p)!==fp)return false;
+  if(fh==='ya'&&!o.hadir)return false;if(fh==='tidak'&&o.hadir)return false;
+  if(document.getElementById('flolos').checked&&!o.lolos)return false;
+  if(document.getElementById('fcam').checked&&!o.has_cam)return false;
+  if(document.getElementById('fspon').checked&&!o.has_sponsor)return false;
+  if(document.getElementById('fsolo').checked&&!solo(o))return false;
+  if(document.getElementById('fporto').checked&&!o.porto_ok)return false;
+  return true;
+}
 function filtered(){
-  var q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fk=curKl,fh=document.getElementById('fh').value;
-  var lo=document.getElementById('flolos').checked,c=document.getElementById('fcam').checked,sp=document.getElementById('fspon').checked,so=document.getElementById('fsolo').checked,po=document.getElementById('fporto').checked;
-  var r=DATA.filter(function(o){
-    var p=pos(o,curD);if(!p)return false;
-    if(curD==='DDD'&&curK!=='all'&&o.kat!==curK)return false;
-    if(q&&(o.nama+' '+o.prodi+' '+o.fak).toLowerCase().indexOf(q)<0)return false;
-    if(fp&&curD!=='Semua'&&String(p)!==fp)return false;if(fk&&o.klaster!==fk)return false;
-    if(fh==='ya'&&!o.hadir)return false;if(fh==='tidak'&&o.hadir)return false;
-    if(lo&&!o.lolos)return false;if(c&&!o.has_cam)return false;if(sp&&!o.has_sponsor)return false;if(so&&!solo(o))return false;if(po&&!o.porto_ok)return false;
-    return true});
-  var s=document.getElementById('sort').value;
+  var r=DATA.filter(function(o){return match(o,curD)}),s=document.getElementById('sort').value;
   r.sort(function(a,b){
     if(s==='p'&&pos(a,curD)!==pos(b,curD))return pos(a,curD)-pos(b,curD);
     if(s==='h'&&a.hadir!==b.hadir)return a.hadir?-1:1;
     return a.nama.localeCompare(b.nama)});
   return r;
+}
+function stats(r){
+  var s=[[r.length,'Ditampilkan'],[r.filter(function(o){return o.lolos}).length,'Lolos berkas'],[r.filter(function(o){return o.hadir}).length,'Datang wawancara'],[r.filter(function(o){return o.lolos&&!o.hadir}).length,'Lolos tapi tidak datang'],[r.filter(function(o){return o.has_cam}).length,'Punya kamera/alat'],[r.filter(function(o){return o.has_sponsor}).length,'Punya relasi sponsor']];
+  document.getElementById('stats').innerHTML=s.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'<div class="stat"><span>Total di database: '+DATA.length+' pendaftar. Angka mengikuti tab dan filter yang aktif.</span></div>';
 }
 function idx(o){return DATA.indexOf(o)}
 function card(o){
@@ -153,7 +161,7 @@ function card(o){
   h+='</div></div>';return h;
 }
 function render(){
-  tabs();var r=filtered();
+  tabs();var r=filtered();stats(r);
   document.getElementById('grid').innerHTML=r.length?r.map(card).join(''):'<div class="empty">Tidak ada kandidat yang cocok dengan filter.</div>';upd();
 }
 function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length,b=document.getElementById('cmpbtn');b.textContent='Bandingkan ('+n+')';b.disabled=n<2}
