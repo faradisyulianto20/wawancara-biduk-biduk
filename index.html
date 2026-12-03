@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Oprec Biduk Biduk Berlabuh 2027</title>
+<style>
+:root{--p:#5b3f86;--bg:#f6f4fa;--line:#e4def0;--mut:#6b6580;--ok:#1f8a4c;--warn:#b7791f;--bad:#b23b3b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#241f33;line-height:1.5}
+header{background:var(--p);color:#fff;padding:22px 20px}
+header h1{margin:0 0 4px;font-size:21px}header p{margin:0;opacity:.85;font-size:13px}
+main{max-width:1250px;margin:0 auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{font-size:24px;color:var(--p);display:block;line-height:1.1}.stat span{font-size:12px;color:var(--mut)}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;padding:9px 15px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:700;color:var(--p)}
+.tabs button.on{background:var(--p);color:#fff}
+.tabs.sm button{padding:6px 12px;font-size:13px;font-weight:600}
+.bar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.bar label{font-size:13px;display:flex;gap:5px;align-items:center;cursor:pointer}
+.bar select,.bar input[type=text]{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--p);font-weight:600;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--p);color:#fff;border-color:var(--p)}.btn:disabled{opacity:.4;cursor:default}
+.cmpbox{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:auto;display:none}.cmpbox.on{display:block}
+.cmpbox h2{margin:0;padding:12px 16px;font-size:15px;color:var(--p);display:flex;justify-content:space-between;align-items:center}
+table{width:100%;border-collapse:collapse;min-width:640px}
+td,th{padding:8px 12px;border-top:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}
+th.row{color:var(--mut);font-weight:600;width:140px;background:#faf9fd;position:sticky;left:0}
+thead th{background:#faf9fd;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card.sel{outline:2px solid var(--p)}
+.card h3{margin:0;font-size:17px}.sub{font-size:12px;color:var(--mut)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;margin:0 4px 4px 0}
+.t-p1{background:#ece6f6;color:var(--p)}.t-p2{background:#eef0f4;color:#4a5568}
+.t-ok{background:#e3f5ea;color:var(--ok)}.t-warn{background:#fdf1dc;color:var(--warn)}.t-bad{background:#fdecec;color:var(--bad)}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-top:4px;font-weight:700}
+ul{margin:3px 0 0 17px;padding:0;font-size:13px}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pm div{border-radius:9px;padding:7px 10px;font-size:12.5px}.pm ul{margin-left:14px;font-size:12.5px}
+.pl{background:#e8f6ee}.mi{background:#fdecec}
+details{font-size:13px}summary{cursor:pointer;color:var(--p);font-weight:600}
+details p{margin:6px 0}
+.qa{margin:6px 0;padding:6px 10px;border-left:3px solid var(--line)}.qa small{color:var(--mut);display:block}
+.row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.empty{padding:30px;text-align:center;color:var(--mut)}.note{font-size:12px;color:var(--mut);margin:14px 0 4px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.pm{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dashboard Oprec – Tim Biduk Biduk Berlabuh 2027</h1>
+  <p>KKN-PPM UGM Periode II · Sumber: Form Responses, daftar Lolos Berkas, Jadwal Wawancara, catatan wawancara Day 1 &amp; Day 2 · Diambil 3 Des 2026 · Khusus panitia</p>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" id="dtabs"></div>
+  <div class="tabs sm" id="ktabs"></div>
+  <div class="bar">
+    <input type="text" id="q" placeholder="Cari nama / prodi...">
+    <select id="fp"><option value="">Pilihan 1 &amp; 2</option><option value="1">Hanya pilihan 1</option><option value="2">Hanya pilihan 2</option></select>
+    <select id="fkl"><option value="">Semua klaster</option></select>
+    <select id="fh"><option value="">Semua kehadiran wawancara</option><option value="ya">Datang wawancara</option><option value="tidak">Tidak datang</option></select>
+    <label><input type="checkbox" id="flolos" checked> Hanya lolos berkas</label>
+    <label><input type="checkbox" id="fcam"> Punya kamera/alat</label>
+    <label><input type="checkbox" id="fspon"> Punya relasi sponsor</label>
+    <label><input type="checkbox" id="fsolo"> Tidak ikut oprec lain</label>
+    <label><input type="checkbox" id="fporto"> Ada portofolio</label>
+    <select id="sort"><option value="p">Urut: Pilihan 1 dulu</option><option value="nama">Urut: Nama</option><option value="h">Urut: Datang wawancara dulu</option></select>
+    <button class="btn pri" id="cmpbtn" disabled>Bandingkan (0)</button>
+    <button class="btn" id="clr">Reset pilihan</button>
+  </div>
+  <div class="cmpbox" id="cmpbox"></div>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="foot">Datang wawancara = tercantum di sheet Jadwal Wawancara; tidak tercantum = tidak datang. Skor wawancara belum terisi untuk sebagian besar kandidat, jadi tidak dipakai untuk meranking. Ringkasan "nilai plus / perlu dicek" (khusus kandidat DDD yang sudah diwawancara) dan kategori desain/dokumentasi adalah rangkuman dari catatan, bukan penilaian resmi.</p>
+</main>
+<script>
+var DATA=[],DIVS=['DDD','Humas Publikasi','Sekretaris','Bendahara','Perlogtrans','Sponsorship'];
+var curD='DDD',curK='all',sel={};
+var KL={all:'Semua',desain:'Desain',dokumentasi:'Dokumentasi',keduanya:'Desain + Dokumentasi'};
+try{sel=JSON.parse(localStorage.getItem('oprecsel')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('oprecsel',JSON.stringify(sel))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+function pos(o,d){return o.p1===d?1:(o.p2===d?2:0)}
+function solo(o){return o.oprec!=='Ya'}
+function link(u){u=(u||'').trim();return /^https?:\/\//.test(u)?u:''}
+function nl(s){return esc(s).replace(/\n/g,'<br>')}
+
+fetch('data.json').then(function(r){return r.json()}).then(function(d){DATA=d;init()}).catch(function(){document.getElementById('grid').innerHTML='<div class="empty">Data gagal dimuat.</div>'});
+
+function init(){
+  var kl={};DATA.forEach(function(o){kl[o.klaster]=1});
+  var el=document.getElementById('fkl');Object.keys(kl).forEach(function(k){el.insertAdjacentHTML('beforeend','<option>'+esc(k)+'</option>')});
+  var s=[[DATA.length,'Total pendaftar'],[DATA.filter(function(o){return o.lolos}).length,'Lolos berkas'],[DATA.filter(function(o){return o.hadir}).length,'Datang wawancara'],[DATA.filter(function(o){return o.lolos&&!o.hadir}).length,'Lolos tapi tidak datang']];
+  document.getElementById('stats').innerHTML=s.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
+  render();
+}
+function tabs(){
+  var h='';DIVS.forEach(function(d){
+    var all=DATA.filter(function(o){return pos(o,d)>0}),lo=all.filter(function(o){return o.lolos}).length,ha=all.filter(function(o){return o.hadir}).length;
+    h+='<button data-d="'+esc(d)+'" class="'+(curD===d?'on':'')+'">'+esc(d)+' ('+all.length+' · lolos '+lo+' · datang '+ha+')</button>'});
+  document.getElementById('dtabs').innerHTML=h;
+  var k='';
+  if(curD==='DDD'){['all','desain','dokumentasi','keduanya'].forEach(function(x){var n=DATA.filter(function(o){return pos(o,'DDD')>0&&(x==='all'||o.kat===x)}).length;k+='<button data-k="'+x+'" class="'+(curK===x?'on':'')+'">'+KL[x]+' ('+n+')</button>'})}
+  document.getElementById('ktabs').innerHTML=k;
+}
+function filtered(){
+  var q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fk=document.getElementById('fkl').value,fh=document.getElementById('fh').value;
+  var lo=document.getElementById('flolos').checked,c=document.getElementById('fcam').checked,sp=document.getElementById('fspon').checked,so=document.getElementById('fsolo').checked,po=document.getElementById('fporto').checked;
+  var r=DATA.filter(function(o){
+    var p=pos(o,curD);if(!p)return false;
+    if(curD==='DDD'&&curK!=='all'&&o.kat!==curK)return false;
+    if(q&&(o.nama+' '+o.prodi+' '+o.fak).toLowerCase().indexOf(q)<0)return false;
+    if(fp&&String(p)!==fp)return false;if(fk&&o.klaster!==fk)return false;
+    if(fh==='ya'&&!o.hadir)return false;if(fh==='tidak'&&o.hadir)return false;
+    if(lo&&!o.lolos)return false;if(c&&!o.has_cam)return false;if(sp&&!o.has_sponsor)return false;if(so&&!solo(o))return false;if(po&&!o.porto_ok)return false;
+    return true});
+  var s=document.getElementById('sort').value;
+  r.sort(function(a,b){
+    if(s==='p'&&pos(a,curD)!==pos(b,curD))return pos(a,curD)-pos(b,curD);
+    if(s==='h'&&a.hadir!==b.hadir)return a.hadir?-1:1;
+    return a.nama.localeCompare(b.nama)});
+  return r;
+}
+function idx(o){return DATA.indexOf(o)}
+function card(o){
+  var i=idx(o),p=pos(o,curD),t='';
+  t+='<span class="tag '+(p===1?'t-p1':'t-p2')+'">'+esc(curD)+' pilihan '+p+'</span>';
+  t+=o.lolos?'<span class="tag t-ok">Lolos berkas</span>':'<span class="tag t-bad">Tidak lolos berkas</span>';
+  t+=o.hadir?'<span class="tag t-ok">Datang wawancara ('+esc(o.jadwal)+')</span>':'<span class="tag t-bad">Tidak datang wawancara</span>';
+  t+=solo(o)?'<span class="tag t-ok">Tidak oprec lain</span>':'<span class="tag t-warn">Oprec lain: '+esc(o.oprec_tim)+'</span>';
+  var h='<div class="card'+(sel[i]?' sel':'')+'" id="c'+i+'"><div style="display:flex;justify-content:space-between;gap:8px"><div><h3>'+esc(o.nama)+'</h3><div class="sub">'+esc(o.prodi)+' · '+esc(o.fak)+' · '+esc(o.klaster)+' · '+esc(o.angkatan)+' · '+esc(o.asal)+'</div></div>';
+  h+='<label style="font-size:12px;white-space:nowrap;cursor:pointer"><input type="checkbox" class="pick" data-i="'+i+'"'+(sel[i]?' checked':'')+'> bandingkan</label></div><div>'+t+'</div>';
+  h+='<div class="sub"><b>P1:</b> '+esc(o.p1)+' · <b>P2:</b> '+esc(o.p2)+'</div>';
+  if(o.kat)h+='<div class="sub"><b>Kategori DDD:</b> '+esc(KL[o.kat])+' ('+esc(o.kat_dasar)+')</div>';
+  h+='<div class="sub"><b>Alat:</b> '+esc(o.alat||'-')+'<br><b>Sponsor:</b> '+esc(o.sponsor||'-')+'</div>';
+  if(o.iv&&o.iv.length){
+    h+='<div class="sec">Catatan wawancara (ringkasan)</div><ul>'+o.iv.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+    h+='<div class="pm"><div class="pl"><b>Nilai plus</b><ul>'+o.plus.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="mi"><b>Perlu dicek</b><ul>'+o.minus.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div>';
+  }
+  var al=p===1?o.alasan1:o.alasan2;
+  h+='<details><summary>Alasan memilih '+esc(curD)+' &amp; gagasan proker (form)</summary><p><b>Alasan:</b> '+nl(al)+'</p><p><b>Gagasan proker:</b> '+nl(o.proker)+'</p></details>';
+  if(o.qa&&o.qa.length){
+    h+='<details><summary>Catatan wawancara lengkap ('+o.qa.length+' jawaban)</summary>'+o.qa.map(function(x){return '<div class="qa"><small>'+esc(x[1])+'</small>'+nl(x[2])+'</div>'}).join('')+'</details>';
+  }
+  h+='<div class="row2">';
+  if(o.porto_ok)h+='<a class="btn pri" target="_blank" rel="noopener" href="'+esc(link(o.porto))+'">Buka portofolio</a>';else h+='<span class="tag t-bad">Tanpa portofolio</span>';
+  if(o.cv_ok)h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(link(o.cv))+'">Buka CV</a>';
+  h+='</div></div>';return h;
+}
+function render(){
+  tabs();var r=filtered();
+  document.getElementById('grid').innerHTML=r.length?r.map(card).join(''):'<div class="empty">Tidak ada kandidat yang cocok dengan filter.</div>';upd();
+}
+function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length,b=document.getElementById('cmpbtn');b.textContent='Bandingkan ('+n+')';b.disabled=n<2}
+function compare(){
+  var ids=Object.keys(sel).filter(function(k){return sel[k]}).map(Number);if(ids.length<2)return;
+  var os=ids.map(function(i){return DATA[i]});
+  var rows=[['Prodi / klaster',function(o){return esc(o.prodi)+' · '+esc(o.klaster)}],['Asal',function(o){return esc(o.asal)}],['Pilihan divisi',function(o){return 'P1: '+esc(o.p1)+'<br>P2: '+esc(o.p2)}],
+  ['Lolos berkas',function(o){return o.lolos?'<span class="tag t-ok">Ya</span>':'<span class="tag t-bad">Tidak</span>'}],
+  ['Wawancara',function(o){return o.hadir?'<span class="tag t-ok">Datang</span> '+esc(o.jadwal):'<span class="tag t-bad">Tidak datang</span>'}],
+  ['Oprec tim lain',function(o){return solo(o)?'<span class="tag t-ok">Tidak</span>':'<span class="tag t-warn">Ya</span> '+esc(o.oprec_tim)}],
+  ['Alat',function(o){return esc(o.alat||'-')}],['Relasi sponsor',function(o){return esc(o.sponsor||'-')}],
+  ['Portofolio',function(o){return o.porto_ok?'<a target="_blank" rel="noopener" href="'+esc(link(o.porto))+'">Buka</a>':'<span class="tag t-bad">Tidak ada</span>'}],
+  ['CV',function(o){return o.cv_ok?'<a target="_blank" rel="noopener" href="'+esc(link(o.cv))+'">Buka</a>':'-'}],
+  ['Nilai plus',function(o){return o.iv&&o.iv.length?'<ul>'+o.plus.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'-'}],
+  ['Perlu dicek',function(o){return o.iv&&o.iv.length?'<ul>'+o.minus.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'-'}],
+  ['Gagasan proker',function(o){var t=o.proker||'-';return esc(t.length>260?t.slice(0,260)+'...':t)}]];
+  var h='<h2>Perbandingan ('+os.length+' kandidat)<button class="btn" id="cmpclose">Tutup</button></h2><table><thead><tr><th class="row"></th>'+os.map(function(o){return '<th>'+esc(o.nama)+'</th>'}).join('')+'</tr></thead><tbody>';
+  rows.forEach(function(r){h+='<tr><th class="row">'+r[0]+'</th>'+os.map(function(o){return '<td>'+r[1](o)+'</td>'}).join('')+'</tr>'});
+  var box=document.getElementById('cmpbox');box.innerHTML=h+'</tbody></table>';box.classList.add('on');box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.parentNode&&t.parentNode.id==='dtabs'){curD=t.dataset.d;curK='all';render();return}
+  if(t.parentNode&&t.parentNode.id==='ktabs'){curK=t.dataset.k;render();return}
+  if(t.id==='cmpbtn')compare();
+  if(t.id==='cmpclose')document.getElementById('cmpbox').classList.remove('on');
+  if(t.id==='clr'){sel={};save();render();document.getElementById('cmpbox').classList.remove('on')}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.classList.contains('pick')){if(t.checked)sel[t.dataset.i]=true;else delete sel[t.dataset.i];save();var c=document.getElementById('c'+t.dataset.i);if(c)c.classList.toggle('sel',t.checked);upd()}
+  else if(t.closest('.bar'))render();
+});
+document.getElementById('q').addEventListener('input',function(){if(DATA.length)render()});
+</script>
+</body>
+</html>
