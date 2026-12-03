@@ -78,17 +78,24 @@ details p{margin:6px 0}
   <p class="note" id="foot">Datang wawancara = tercantum di sheet Jadwal Wawancara; tidak tercantum = tidak datang. Skor wawancara belum terisi untuk sebagian besar kandidat, jadi tidak dipakai untuk meranking. Ringkasan "nilai plus / perlu dicek" (khusus kandidat DDD yang sudah diwawancara) dan kategori desain/dokumentasi adalah rangkuman dari catatan, bukan penilaian resmi.</p>
 </main>
 <script>
-var DATA=[],DIVS=['Semua','DDD','Humas Publikasi','Sekretaris','Bendahara','Perlogtrans','Sponsorship'];
-var curD='Semua',curK='all',curKl='',sel={};
+var DATA=[],DIVS=['Semua','Kamera & Alat','DDD','Humas Publikasi','Sekretaris','Bendahara','Perlogtrans','Sponsorship'];
+var curD='Semua',curK='all',curKl='',curJ='',sel={};
 var KL={all:'Semua',desain:'Desain',dokumentasi:'Dokumentasi',keduanya:'Desain + Dokumentasi'};
 try{sel=JSON.parse(localStorage.getItem('oprecsel')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('oprecsel',JSON.stringify(sel))}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
-function pos(o,d){if(d==='Semua')return 1;return o.p1===d?1:(o.p2===d?2:0)}
+function pos(o,d){if(d==='Semua')return 1;if(d==='Kamera & Alat')return o.has_cam?1:0;return o.p1===d?1:(o.p2===d?2:0)}
 function solo(o){return o.oprec!=='Ya'}
 function link(u){u=(u||'').trim();return /^https?:\/\//.test(u)?u:''}
 function fid(u){var m=/[?&]id=([^&]+)/.exec(u||'')||/\/d\/([^\/]+)/.exec(u||'');return m?m[1]:''}
 function emb(u,cls,label){var l=link(u);if(!l)return '';var id=fid(l);if(!id)return '<a class="btn" target="_blank" rel="noopener" href="'+esc(l)+'">Buka '+label+'</a>';return '<div class="ttl">'+label+'</div><iframe class="emb '+cls+'" loading="lazy" src="https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview"></iframe><p class="hint">Kosong/minta login? Masuk ke akun Google yang punya akses. <a target="_blank" rel="noopener" href="'+esc(l)+'">Buka di tab baru</a></p>'}
+function alatTable(r){
+  var h='<div class="cmpbox on" style="display:block"><table style="min-width:900px"><thead><tr><th>Nama</th><th>Prodi / klaster</th><th>Divisi (P1 / P2)</th><th>Kamera / alat</th><th>Jenis</th><th>Status</th><th>Catatan</th><th>Berkas</th></tr></thead><tbody>';
+  r.forEach(function(o){
+    h+='<tr><td><b>'+esc(o.nama)+'</b></td><td>'+esc(o.prodi)+'<br><span class="sub">'+esc(o.klaster)+'</span></td><td>'+esc(o.p1)+' / '+esc(o.p2)+'</td><td>'+esc(o.alat_ringkas)+'</td><td>'+(o.alat_jenis||[]).map(function(j){return '<span class="tag t-p1">'+esc(j)+'</span>'}).join('')+'</td><td>'+(o.lolos?'<span class="tag t-ok">Lolos</span>':'<span class="tag t-bad">Tidak lolos</span>')+(o.hadir?'<span class="tag t-ok">Datang</span>':'<span class="tag t-bad">Tidak datang</span>')+'</td><td>'+esc(o.alat_cat)+'</td><td>'+(o.porto_ok?'<a target="_blank" rel="noopener" href="'+esc(link(o.porto))+'">Portofolio</a><br>':'')+(o.cv_ok?'<a target="_blank" rel="noopener" href="'+esc(link(o.cv))+'">CV</a>':'')+'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
 function nl(s){return esc(s).replace(/\n/g,'<br>')}
 
 fetch('data.json').then(function(r){return r.json()}).then(function(d){DATA=d;init()}).catch(function(){document.getElementById('grid').innerHTML='<div class="empty">Data gagal dimuat.</div>'});
@@ -102,6 +109,7 @@ function tabs(){
     h+='<button data-d="'+esc(d)+'" class="'+(curD===d?'on':'')+'">'+esc(d)+' ('+all.length+' · lolos '+lo+' · datang '+ha+')</button>'});
   document.getElementById('dtabs').innerHTML=h;
   var k='';
+  if(curD==='Kamera & Alat'){var js={};DATA.forEach(function(o){(o.alat_jenis||[]).forEach(function(j){js[j]=0})});DATA.forEach(function(o){if(match(o,'Kamera & Alat',{j:true}))(o.alat_jenis||[]).forEach(function(j){js[j]++})});k+='<span class="sub" style="align-self:center">Jenis alat:</span><button data-j="" class="'+(curJ===''?'on':'')+'">Semua ('+DATA.filter(function(o){return match(o,'Kamera & Alat',{j:true})}).length+')</button>';Object.keys(js).sort().forEach(function(j){k+='<button data-j="'+esc(j)+'" class="'+(curJ===j?'on':'')+'">'+esc(j)+' ('+js[j]+')</button>'})}
   if(curD==='DDD'){['all','desain','dokumentasi','keduanya'].forEach(function(x){var n=DATA.filter(function(o){return match(o,'DDD',{k:true})&&(x==='all'||o.kat===x)}).length;k+='<button data-k="'+x+'" class="'+(curK===x?'on':'')+'">'+KL[x]+' ('+n+')</button>'})}
   document.getElementById('ktabs').innerHTML=k;
   var base=DATA.filter(function(o){return match(o,curD,{kl:true})}),ks={};
@@ -114,6 +122,7 @@ function match(o,d,skip){
   var p=pos(o,d);if(!p)return false;
   var q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fh=document.getElementById('fh').value;
   if(!(skip&&skip.k)&&d==='DDD'&&curK!=='all'&&o.kat!==curK)return false;
+  if(!(skip&&skip.j)&&d==='Kamera & Alat'&&curJ&&(o.alat_jenis||[]).indexOf(curJ)<0)return false;
   if(!(skip&&skip.kl)&&curKl&&o.klaster!==curKl)return false;
   if(q&&(o.nama+' '+o.prodi+' '+o.fak).toLowerCase().indexOf(q)<0)return false;
   if(fp&&d!=='Semua'&&String(p)!==fp)return false;
@@ -168,7 +177,9 @@ function card(o){
 }
 function render(){
   tabs();var r=filtered();stats(r);
-  var g=document.getElementById('grid');g.style.gridTemplateColumns=curD==='DDD'?'1fr':'';
+  var g=document.getElementById('grid');
+  if(curD==='Kamera & Alat'){g.style.gridTemplateColumns='1fr';g.innerHTML=r.length?alatTable(r):'<div class="empty">Tidak ada kandidat yang cocok dengan filter.</div>';upd();return}
+  g.style.gridTemplateColumns=curD==='DDD'?'1fr':'';
   g.innerHTML=r.length?r.map(card).join(''):'<div class="empty">Tidak ada kandidat yang cocok dengan filter.</div>';upd();
 }
 function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length,b=document.getElementById('cmpbtn');b.textContent='Bandingkan ('+n+')';b.disabled=n<2}
@@ -191,8 +202,9 @@ function compare(){
 }
 document.addEventListener('click',function(e){
   var t=e.target;
-  if(t.parentNode&&t.parentNode.id==='dtabs'){curD=t.dataset.d;curK='all';render();return}
+  if(t.parentNode&&t.parentNode.id==='dtabs'){curD=t.dataset.d;curK='all';curJ='';render();return}
   if(t.parentNode&&t.parentNode.id==='kltabs'&&t.dataset.kl!==undefined){curKl=t.dataset.kl;render();return}
+  if(t.parentNode&&t.parentNode.id==='ktabs'&&t.dataset.j!==undefined){curJ=t.dataset.j;render();return}
   if(t.parentNode&&t.parentNode.id==='ktabs'){curK=t.dataset.k;render();return}
   if(t.id==='cmpbtn')compare();
   if(t.id==='cmpclose')document.getElementById('cmpbox').classList.remove('on');
