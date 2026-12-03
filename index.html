@@ -58,10 +58,10 @@ details p{margin:6px 0}
   <div class="stats" id="stats"></div>
   <div class="tabs" id="dtabs"></div>
   <div class="tabs sm" id="ktabs"></div>
+  <div class="tabs sm" id="kltabs"></div>
   <div class="bar">
     <input type="text" id="q" placeholder="Cari nama / prodi...">
     <select id="fp"><option value="">Pilihan 1 &amp; 2</option><option value="1">Hanya pilihan 1</option><option value="2">Hanya pilihan 2</option></select>
-    <select id="fkl"><option value="">Semua klaster</option></select>
     <select id="fh"><option value="">Semua kehadiran wawancara</option><option value="ya">Datang wawancara</option><option value="tidak">Tidak datang</option></select>
     <label><input type="checkbox" id="flolos" checked> Hanya lolos berkas</label>
     <label><input type="checkbox" id="fcam"> Punya kamera/alat</label>
@@ -77,13 +77,13 @@ details p{margin:6px 0}
   <p class="note" id="foot">Datang wawancara = tercantum di sheet Jadwal Wawancara; tidak tercantum = tidak datang. Skor wawancara belum terisi untuk sebagian besar kandidat, jadi tidak dipakai untuk meranking. Ringkasan "nilai plus / perlu dicek" (khusus kandidat DDD yang sudah diwawancara) dan kategori desain/dokumentasi adalah rangkuman dari catatan, bukan penilaian resmi.</p>
 </main>
 <script>
-var DATA=[],DIVS=['DDD','Humas Publikasi','Sekretaris','Bendahara','Perlogtrans','Sponsorship'];
-var curD='DDD',curK='all',sel={};
+var DATA=[],DIVS=['Semua','DDD','Humas Publikasi','Sekretaris','Bendahara','Perlogtrans','Sponsorship'];
+var curD='Semua',curK='all',curKl='',sel={};
 var KL={all:'Semua',desain:'Desain',dokumentasi:'Dokumentasi',keduanya:'Desain + Dokumentasi'};
 try{sel=JSON.parse(localStorage.getItem('oprecsel')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('oprecsel',JSON.stringify(sel))}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
-function pos(o,d){return o.p1===d?1:(o.p2===d?2:0)}
+function pos(o,d){if(d==='Semua')return 1;return o.p1===d?1:(o.p2===d?2:0)}
 function solo(o){return o.oprec!=='Ya'}
 function link(u){u=(u||'').trim();return /^https?:\/\//.test(u)?u:''}
 function nl(s){return esc(s).replace(/\n/g,'<br>')}
@@ -91,8 +91,6 @@ function nl(s){return esc(s).replace(/\n/g,'<br>')}
 fetch('data.json').then(function(r){return r.json()}).then(function(d){DATA=d;init()}).catch(function(){document.getElementById('grid').innerHTML='<div class="empty">Data gagal dimuat.</div>'});
 
 function init(){
-  var kl={};DATA.forEach(function(o){kl[o.klaster]=1});
-  var el=document.getElementById('fkl');Object.keys(kl).forEach(function(k){el.insertAdjacentHTML('beforeend','<option>'+esc(k)+'</option>')});
   var s=[[DATA.length,'Total pendaftar'],[DATA.filter(function(o){return o.lolos}).length,'Lolos berkas'],[DATA.filter(function(o){return o.hadir}).length,'Datang wawancara'],[DATA.filter(function(o){return o.lolos&&!o.hadir}).length,'Lolos tapi tidak datang']];
   document.getElementById('stats').innerHTML=s.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
   render();
@@ -105,15 +103,19 @@ function tabs(){
   var k='';
   if(curD==='DDD'){['all','desain','dokumentasi','keduanya'].forEach(function(x){var n=DATA.filter(function(o){return pos(o,'DDD')>0&&(x==='all'||o.kat===x)}).length;k+='<button data-k="'+x+'" class="'+(curK===x?'on':'')+'">'+KL[x]+' ('+n+')</button>'})}
   document.getElementById('ktabs').innerHTML=k;
+  var base=DATA.filter(function(o){return pos(o,curD)>0}),ks={};base.forEach(function(o){ks[o.klaster]=(ks[o.klaster]||0)+1});
+  var h2='<button data-kl="" class="'+(curKl===''?'on':'')+'">Semua klaster ('+base.length+')</button>';
+  Object.keys(ks).sort().forEach(function(x){h2+='<button data-kl="'+esc(x)+'" class="'+(curKl===x?'on':'')+'">'+esc(x)+' ('+ks[x]+')</button>'});
+  document.getElementById('kltabs').innerHTML='<span class="sub" style="align-self:center">Klaster:</span> '+h2;
 }
 function filtered(){
-  var q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fk=document.getElementById('fkl').value,fh=document.getElementById('fh').value;
+  var q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fk=curKl,fh=document.getElementById('fh').value;
   var lo=document.getElementById('flolos').checked,c=document.getElementById('fcam').checked,sp=document.getElementById('fspon').checked,so=document.getElementById('fsolo').checked,po=document.getElementById('fporto').checked;
   var r=DATA.filter(function(o){
     var p=pos(o,curD);if(!p)return false;
     if(curD==='DDD'&&curK!=='all'&&o.kat!==curK)return false;
     if(q&&(o.nama+' '+o.prodi+' '+o.fak).toLowerCase().indexOf(q)<0)return false;
-    if(fp&&String(p)!==fp)return false;if(fk&&o.klaster!==fk)return false;
+    if(fp&&curD!=='Semua'&&String(p)!==fp)return false;if(fk&&o.klaster!==fk)return false;
     if(fh==='ya'&&!o.hadir)return false;if(fh==='tidak'&&o.hadir)return false;
     if(lo&&!o.lolos)return false;if(c&&!o.has_cam)return false;if(sp&&!o.has_sponsor)return false;if(so&&!solo(o))return false;if(po&&!o.porto_ok)return false;
     return true});
@@ -127,7 +129,7 @@ function filtered(){
 function idx(o){return DATA.indexOf(o)}
 function card(o){
   var i=idx(o),p=pos(o,curD),t='';
-  t+='<span class="tag '+(p===1?'t-p1':'t-p2')+'">'+esc(curD)+' pilihan '+p+'</span>';
+  if(curD!=='Semua')t+='<span class="tag '+(p===1?'t-p1':'t-p2')+'">'+esc(curD)+' pilihan '+p+'</span>';
   t+=o.lolos?'<span class="tag t-ok">Lolos berkas</span>':'<span class="tag t-bad">Tidak lolos berkas</span>';
   t+=o.hadir?'<span class="tag t-ok">Datang wawancara ('+esc(o.jadwal)+')</span>':'<span class="tag t-bad">Tidak datang wawancara</span>';
   t+=solo(o)?'<span class="tag t-ok">Tidak oprec lain</span>':'<span class="tag t-warn">Oprec lain: '+esc(o.oprec_tim)+'</span>';
@@ -140,8 +142,8 @@ function card(o){
     h+='<div class="sec">Catatan wawancara (ringkasan)</div><ul>'+o.iv.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
     h+='<div class="pm"><div class="pl"><b>Nilai plus</b><ul>'+o.plus.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="mi"><b>Perlu dicek</b><ul>'+o.minus.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div>';
   }
-  var al=p===1?o.alasan1:o.alasan2;
-  h+='<details><summary>Alasan memilih '+esc(curD)+' &amp; gagasan proker (form)</summary><p><b>Alasan:</b> '+nl(al)+'</p><p><b>Gagasan proker:</b> '+nl(o.proker)+'</p></details>';
+  var al=curD==='Semua'?('<b>P1 ('+esc(o.p1)+'):</b> '+nl(o.alasan1)+'</p><p><b>P2 ('+esc(o.p2)+'):</b> '+nl(o.alasan2)):(nl(p===1?o.alasan1:o.alasan2));
+  h+='<details><summary>Alasan memilih divisi &amp; gagasan proker (form)</summary><p><b>Alasan:</b> '+al+'</p><p><b>Gagasan proker:</b> '+nl(o.proker)+'</p></details>';
   if(o.qa&&o.qa.length){
     h+='<details><summary>Catatan wawancara lengkap ('+o.qa.length+' jawaban)</summary>'+o.qa.map(function(x){return '<div class="qa"><small>'+esc(x[1])+'</small>'+nl(x[2])+'</div>'}).join('')+'</details>';
   }
@@ -175,6 +177,7 @@ function compare(){
 document.addEventListener('click',function(e){
   var t=e.target;
   if(t.parentNode&&t.parentNode.id==='dtabs'){curD=t.dataset.d;curK='all';render();return}
+  if(t.parentNode&&t.parentNode.id==='kltabs'&&t.dataset.kl!==undefined){curKl=t.dataset.kl;render();return}
   if(t.parentNode&&t.parentNode.id==='ktabs'){curK=t.dataset.k;render();return}
   if(t.id==='cmpbtn')compare();
   if(t.id==='cmpclose')document.getElementById('cmpbox').classList.remove('on');
