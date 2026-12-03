@@ -45,6 +45,7 @@ details{font-size:13px}summary{cursor:pointer;color:var(--p);font-weight:600}
 details p{margin:6px 0}
 .qa{margin:6px 0;padding:6px 10px;border-left:3px solid var(--line)}.qa small{color:var(--mut);display:block}
 .row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.emb{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#fafafa}.emb.cv{height:560px}.ttl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;margin-top:4px}.hint{font-size:11.5px;color:var(--mut);margin:2px 0 0}
 .empty{padding:30px;text-align:center;color:var(--mut)}.note{font-size:12px;color:var(--mut);margin:14px 0 4px}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.pm{grid-template-columns:1fr}}
 </style>
@@ -86,6 +87,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function pos(o,d){if(d==='Semua')return 1;return o.p1===d?1:(o.p2===d?2:0)}
 function solo(o){return o.oprec!=='Ya'}
 function link(u){u=(u||'').trim();return /^https?:\/\//.test(u)?u:''}
+function fid(u){var m=/[?&]id=([^&]+)/.exec(u||'')||/\/d\/([^\/]+)/.exec(u||'');return m?m[1]:''}
+function emb(u,cls,label){var l=link(u);if(!l)return '';var id=fid(l);if(!id)return '<a class="btn" target="_blank" rel="noopener" href="'+esc(l)+'">Buka '+label+'</a>';return '<div class="ttl">'+label+'</div><iframe class="emb '+cls+'" loading="lazy" src="https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview"></iframe><p class="hint">Kosong/minta login? Masuk ke akun Google yang punya akses. <a target="_blank" rel="noopener" href="'+esc(l)+'">Buka di tab baru</a></p>'}
 function nl(s){return esc(s).replace(/\n/g,'<br>')}
 
 fetch('data.json').then(function(r){return r.json()}).then(function(d){DATA=d;init()}).catch(function(){document.getElementById('grid').innerHTML='<div class="empty">Data gagal dimuat.</div>'});
@@ -143,6 +146,7 @@ function card(o){
   t+=solo(o)?'<span class="tag t-ok">Tidak oprec lain</span>':'<span class="tag t-warn">Oprec lain: '+esc(o.oprec_tim)+'</span>';
   var h='<div class="card'+(sel[i]?' sel':'')+'" id="c'+i+'"><div style="display:flex;justify-content:space-between;gap:8px"><div><h3>'+esc(o.nama)+'</h3><div class="sub">'+esc(o.prodi)+' · '+esc(o.fak)+' · '+esc(o.klaster)+' · '+esc(o.angkatan)+' · '+esc(o.asal)+'</div></div>';
   h+='<label style="font-size:12px;white-space:nowrap;cursor:pointer"><input type="checkbox" class="pick" data-i="'+i+'"'+(sel[i]?' checked':'')+'> bandingkan</label></div><div>'+t+'</div>';
+  if(curD==='DDD'){h+=o.porto_ok?emb(o.porto,'','Portofolio'):'<div class="ttl">Portofolio</div><span class="tag t-bad">Tanpa portofolio</span>'}
   h+='<div class="sub"><b>P1:</b> '+esc(o.p1)+' · <b>P2:</b> '+esc(o.p2)+'</div>';
   if(o.kat)h+='<div class="sub"><b>Kategori DDD:</b> '+esc(KL[o.kat])+' ('+esc(o.kat_dasar)+')</div>';
   h+='<div class="sub"><b>Alat:</b> '+esc(o.alat||'-')+'<br><b>Sponsor:</b> '+esc(o.sponsor||'-')+'</div>';
@@ -155,14 +159,17 @@ function card(o){
   if(o.qa&&o.qa.length){
     h+='<details><summary>Catatan wawancara lengkap ('+o.qa.length+' jawaban)</summary>'+o.qa.map(function(x){return '<div class="qa"><small>'+esc(x[1])+'</small>'+nl(x[2])+'</div>'}).join('')+'</details>';
   }
+  if(curD==='DDD'){h+=o.cv_ok?emb(o.cv,'cv','CV'):''}
   h+='<div class="row2">';
+  if(curD==='DDD'){}else{
   if(o.porto_ok)h+='<a class="btn pri" target="_blank" rel="noopener" href="'+esc(link(o.porto))+'">Buka portofolio</a>';else h+='<span class="tag t-bad">Tanpa portofolio</span>';
-  if(o.cv_ok)h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(link(o.cv))+'">Buka CV</a>';
+  if(o.cv_ok)h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(link(o.cv))+'">Buka CV</a>';}
   h+='</div></div>';return h;
 }
 function render(){
   tabs();var r=filtered();stats(r);
-  document.getElementById('grid').innerHTML=r.length?r.map(card).join(''):'<div class="empty">Tidak ada kandidat yang cocok dengan filter.</div>';upd();
+  var g=document.getElementById('grid');g.style.gridTemplateColumns=curD==='DDD'?'1fr':'';
+  g.innerHTML=r.length?r.map(card).join(''):'<div class="empty">Tidak ada kandidat yang cocok dengan filter.</div>';upd();
 }
 function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length,b=document.getElementById('cmpbtn');b.textContent='Bandingkan ('+n+')';b.disabled=n<2}
 function compare(){
